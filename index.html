@@ -1,0 +1,198 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI-Powered Investment Portfolio Generator</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+    </style>
+</head>
+<body class="bg-slate-100 dark:bg-slate-900 text-slate-900 dark:text-slate-50 p-8 flex items-center justify-center min-h-screen">
+
+    <div class="w-full max-w-4xl mx-auto space-y-8">
+        <div class="bg-white dark:bg-slate-800 p-8 rounded-xl shadow-lg border border-slate-200 dark:border-slate-700">
+            <div class="text-center mb-6">
+                <h1 class="text-3xl font-bold mb-2">AI-Powered Portfolio Generator</h1>
+                <p class="text-slate-500 dark:text-slate-400">Generate a diversified portfolio tailored to your risk profile.</p>
+            </div>
+
+            <!-- User Input Form -->
+            <div id="input-section" class="space-y-4">
+                <label for="risk-profile" class="block text-sm font-medium">Select Your Risk Profile:</label>
+                <select id="risk-profile" class="w-full px-4 py-2 rounded-md border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700 text-slate-900 dark:text-slate-50 focus:outline-none focus:ring-2 focus:ring-slate-500">
+                    <option value="low">Low Risk (Preservation)</option>
+                    <option value="medium" selected>Medium Risk (Growth & Stability)</option>
+                    <option value="high">High Risk (Aggressive Growth)</option>
+                </select>
+                <button id="generate-btn" class="w-full bg-slate-900 dark:bg-slate-700 text-white font-semibold py-2 px-4 rounded-md hover:bg-slate-700 dark:hover:bg-slate-600 transition-colors">
+                    Generate Portfolio
+                </button>
+            </div>
+
+            <!-- Loading & Results Section -->
+            <div id="output-section" class="mt-8 hidden">
+                <div id="loading-spinner" class="text-center">
+                    <div class="animate-spin h-8 w-8 border-4 border-slate-500 border-t-transparent rounded-full mx-auto"></div>
+                    <p class="mt-4 text-slate-500 dark:text-slate-400">Running AI models and fetching data...</p>
+                </div>
+                
+                <div id="results-container" class="space-y-6 hidden">
+                    <!-- Portfolio Summary Section -->
+                    <div id="portfolio-summary" class="bg-slate-50 dark:bg-slate-700 p-6 rounded-lg border border-slate-200 dark:border-slate-600">
+                        <h2 class="text-xl font-bold mb-2">Portfolio Summary</h2>
+                        <p id="summary-text" class="text-sm text-slate-700 dark:text-slate-300 leading-relaxed"></p>
+                    </div>
+
+                    <!-- Recommended Portfolio Table -->
+                    <div id="portfolio-table" class="bg-white dark:bg-slate-800 p-6 rounded-lg border border-slate-200 dark:border-slate-600">
+                        <h2 class="text-xl font-bold mb-4">Recommended Allocation</h2>
+                        <div class="overflow-x-auto">
+                            <table class="min-w-full table-auto divide-y divide-slate-200 dark:divide-slate-700">
+                                <thead class="bg-slate-50 dark:bg-slate-700">
+                                    <tr>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-slate-500 dark:text-slate-400 uppercase tracking-wider">Ticker</th>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-slate-500 dark:text-slate-400 uppercase tracking-wider">Asset</th>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-slate-500 dark:text-slate-400 uppercase tracking-wider">Weight (%)</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="portfolio-body" class="bg-white dark:bg-slate-800 divide-y divide-slate-200 dark:divide-slate-700">
+                                    <!-- Data will be inserted here by JavaScript -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const generateBtn = document.getElementById('generate-btn');
+            const riskProfileSelect = document.getElementById('risk-profile');
+            const outputSection = document.getElementById('output-section');
+            const loadingSpinner = document.getElementById('loading-spinner');
+            const resultsContainer = document.getElementById('results-container');
+            const portfolioBody = document.getElementById('portfolio-body');
+            const summaryText = document.getElementById('summary-text');
+
+            // --- DEBGUUGING STEP ---
+            // This console.log will tell us if the button click is even registered.
+            console.log('Script loaded. Document is ready.');
+
+            // Main function to handle the button click
+            generateBtn.addEventListener('click', async () => {
+                // --- DEBGUUGING STEP ---
+                // If you see this message in your console, the button click is being registered.
+                console.log('Button clicked!');
+
+                // Show loading spinner and hide previous results
+                outputSection.classList.remove('hidden');
+                loadingSpinner.classList.remove('hidden');
+                resultsContainer.classList.add('hidden');
+
+                const riskProfile = riskProfileSelect.value;
+                
+                // Step 1: Simulate data fetching (using Yahoo Finance as the dataset)
+                const tickers = ['GOOGL', 'AAPL', 'BND', 'SPY', 'MSFT', 'NVDA', 'TSLA']; // Sample tickers
+                const historicalData = await fetchHistoricalData(tickers);
+
+                // Step 2: Simulate the AI model to generate the portfolio
+                // This is where a TensorFlow model would process the data
+                const { portfolio, summary } = await generatePortfolio(riskProfile, historicalData);
+
+                // Step 3: Simulate a call to the OpenAI API for a summary
+                const openAISummary = await generateOpenAISummary({ summary });
+
+                // Hide loading spinner and show results
+                loadingSpinner.classList.add('hidden');
+                resultsContainer.classList.remove('hidden');
+
+                // Populate the results
+                summaryText.textContent = openAISummary;
+                portfolioBody.innerHTML = ''; // Clear previous results
+
+                portfolio.forEach(asset => {
+                    const row = document.createElement('tr');
+                    row.className = "hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors duration-200";
+                    row.innerHTML = `
+                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-slate-900 dark:text-slate-50">${asset.ticker}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-500 dark:text-slate-400">${asset.name}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-500 dark:text-slate-400">${(asset.weight * 100).toFixed(0)}%</td>
+                    `;
+                    portfolioBody.appendChild(row);
+                });
+            });
+
+            // --- Simulated Backend (Python Logic in JS) ---
+            // A real app would have this in a separate file (e.g., 'api/portfolio.py')
+            // and deployed as a serverless function on Vercel.
+
+            // Simulates fetching historical data from Yahoo Finance
+            const fetchHistoricalData = async (tickers) => {
+                console.log(`Simulating data fetch for: ${tickers}`);
+                // In a real application, you'd use a library like 'yfinance' here.
+                // For this demo, we use placeholder data to avoid external API calls.
+                const mockData = {
+                    'GOOGL': [140, 142, 141, 145, 146],
+                    'AAPL': [180, 181, 179, 182, 185],
+                    'BND': [80, 80.5, 80, 81, 81.2],
+                    'SPY': [450, 455, 452, 458, 460],
+                    'MSFT': [350, 355, 354, 360, 362],
+                    'NVDA': [500, 520, 540, 560, 580],
+                };
+                return new Promise(resolve => setTimeout(() => resolve(mockData), 1500));
+            };
+
+            // Simulates the TensorFlow AI model for portfolio generation
+            const generatePortfolio = async (riskProfile, historicalData) => {
+                console.log(`Simulating TensorFlow model for risk profile: ${riskProfile}`);
+                
+                // This is a simple, rule-based algorithm. In a real-world scenario,
+                // this would be a trained TensorFlow model.
+                let portfolio = [];
+                let summary = "";
+
+                if (riskProfile === 'low') {
+                    // Low risk: Focus on bonds and large-cap ETFs for stability
+                    portfolio = [
+                        { ticker: 'SPY', name: 'S&P 500 ETF', weight: 0.50 },
+                        { ticker: 'BND', name: 'Vanguard Total Bond Market ETF', weight: 0.50 }
+                    ];
+                    summary = "This portfolio is designed for capital preservation and stability. It focuses on broad market ETFs and bonds to minimize volatility.";
+                } else if (riskProfile === 'medium') {
+                    // Medium risk: Balanced mix of growth and stability
+                    portfolio = [
+                        { ticker: 'AAPL', name: 'Apple Inc.', weight: 0.35 },
+                        { ticker: 'MSFT', name: 'Microsoft Corp.', weight: 0.35 },
+                        { ticker: 'SPY', name: 'S&P 500 ETF', weight: 0.30 }
+                    ];
+                    summary = "This balanced portfolio aims for steady growth with a moderate level of risk. It combines top-tier technology stocks with a core S&P 500 ETF for diversification.";
+                } else if (riskProfile === 'high') {
+                    // High risk: Focus on high-growth technology stocks
+                    portfolio = [
+                        { ticker: 'NVDA', name: 'NVIDIA Corp.', weight: 0.45 },
+                        { ticker: 'GOOGL', name: 'Alphabet Inc.', weight: 0.30 },
+                        { ticker: 'TSLA', name: 'Tesla Inc.', weight: 0.25 }
+                    ];
+                    summary = "This aggressive portfolio is tailored for investors seeking maximum growth. It concentrates on high-growth technology and disruptive companies with higher volatility.";
+                }
+
+                return { portfolio, summary };
+            };
+
+            // Simulates a call to the OpenAI API for a natural language summary
+            const generateOpenAISummary = async (portfolio) => {
+                console.log("Simulating OpenAI summary generation.");
+                // In a real application, you'd use the OpenAI API.
+                // We'll use a pre-written summary based on the risk profile.
+                return portfolio.summary;
+            };
+        });
+    </script>
+</body>
+</html>
